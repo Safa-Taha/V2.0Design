@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Control Pad</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+
+  /* ---------- Language toggle (fixed, top right) ---------- */
+  .lang-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    background: #1e293b;
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    z-index: 10;
+  }
+
+  .lang-toggle button {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .lang-toggle button.active {
+    background: #38bdf8;
+    color: #0f172a;
+  }
+
+  /* ---------- Card wrapper ---------- */
+  .container {
+    width: 100%;
+    max-width: 420px;
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 24px 0;
+    color: #38bdf8;
+  }
+
+  /* ---------- Remote-control shaped D-pad ---------- */
+  .control-pad {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #263449 0%, #0f172a 75%);
+    box-shadow:
+      inset 0 0 0 2px #334155,
+      0 12px 30px rgba(0,0,0,0.5);
+    direction: ltr;
+  }
+
+  .btn {
+    position: absolute;
+    border: none;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+    transition: background 0.2s, transform 0.1s, color 0.2s;
+  }
+
+  .btn:hover { background: #334155; }
+  .btn:active { transform: scale(0.94); }
+
+  .btn .label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .btn.dir {
+    width: 74px;
+    height: 74px;
+    flex-direction: column;
+    border-radius: 18px;
+  }
+
+  .btn.forward  { top: 6px;  left: 50%; transform: translateX(-50%); border-radius: 18px 18px 40% 40%; }
+  .btn.backward { bottom: 6px; left: 50%; transform: translateX(-50%); border-radius: 40% 40% 18px 18px; }
+  .btn.left     { left: 6px; top: 50%; transform: translateY(-50%); border-radius: 18px 40% 40% 18px; }
+  .btn.right    { right: 6px; top: 50%; transform: translateY(-50%); border-radius: 40% 18px 18px 40%; }
+
+  .btn.forward:active  { transform: translateX(-50%) scale(0.94); }
+  .btn.backward:active { transform: translateX(-50%) scale(0.94); }
+  .btn.left:active     { transform: translateY(-50%) scale(0.94); }
+  .btn.right:active    { transform: translateY(-50%) scale(0.94); }
+
+  .btn.stop {
+    width: 84px;
+    height: 84px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(248,113,113,0.15);
+    color: #f87171;
+    border: 2px solid #f87171;
+    flex-direction: column;
+  }
+
+  .btn.stop:hover { background: rgba(248,113,113,0.3); }
+  .btn.stop:active { transform: translate(-50%, -50%) scale(0.94); }
+
+  #status {
+    margin-top: 22px;
+    font-size: 15px;
+    color: #94a3b8;
+  }
+
+  hr {
+    width: 100%;
+    margin: 30px 0 22px 0;
+    border: none;
+    border-top: 1px solid #334155;
+  }
+
+  .voice-panel h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.05rem;
+    color: #38bdf8;
+  }
+
+  #langSelect {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 15px;
+    margin-bottom: 15px;
+    width: 100%;
+  }
+
+  #micBtn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: none;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: background 0.2s;
+  }
+
+  #micBtn:hover { background: #0ea5e9; }
+
+  #micBtn.listening {
+    background: rgba(248,113,113,0.15);
+    color: #f87171;
+    border: 2px solid #f87171;
+  }
+
+  #voiceStatus {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+  }
+
+  .transcript {
+    min-height: 24px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    font-size: 15px;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+  <div class="lang-toggle">
+    <button id="btnAr" onclick="setLang('ar')">AR</button>
+    <button id="btnEn" onclick="setLang('en')">ENG</button>
+  </div>
+
+  <div class="container">
+    <h1 id="pageTitle">لوحة التحكم</h1>
+
+    <div class="control-pad">
+      <button class="btn dir forward"  onclick="sendCommand('forward')">
+        <span>▲</span><span class="label" id="lblForward">أمام</span>
+      </button>
+      <button class="btn dir left"     onclick="sendCommand('left')">
+        <span>◀</span><span class="label" id="lblLeft">يسار</span>
+      </button>
+      <button class="btn stop"         onclick="sendCommand('stop')">
+        <span>■</span><span class="label" id="lblStop">إيقاف</span>
+      </button>
+      <button class="btn dir right"    onclick="sendCommand('right')">
+        <span>▶</span><span class="label" id="lblRight">يمين</span>
+      </button>
+      <button class="btn dir backward" onclick="sendCommand('backward')">
+        <span>▼</span><span class="label" id="lblBackward">خلف</span>
+      </button>
+    </div>
+
+    <div id="status">جاهز</div>
+
+    <hr>
+
+    <div class="voice-panel">
+      <h3 id="voiceTitle">التحكم بالصوت / Voice Control</h3>
+
+      <select id="langSelect">
+        <option value="ar-SA">العربية (كل اللهجات)</option>
+        <option value="en-US">English</option>
+      </select>
+
+      <button id="micBtn" onclick="toggleListening()">🎤 تحدث الآن</button>
+
+      <div id="voiceStatus">متوقف</div>
+      <div id="transcript" class="transcript">—</div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // i18n
+    // ============================================================
+    let currentLang = 'ar';
+
+    const i18n = {
+      ar: {
+        pageTitle: 'لوحة التحكم',
+        forward: 'أمام',
+        left: 'يسار',
+        stop: 'إيقاف',
+        right: 'يمين',
+        backward: 'خلف',
+        ready: 'جاهز',
+        sending: 'جاري الإرسال...',
+        updated: (btn, stored) => 'تم تحديث الجدول: ' + btn + ' -> "' + stored + '"',
+        error: 'خطأ: ',
+        connFail: 'فشل الاتصال بالسيرفر',
+        voiceTitle: 'التحكم بالصوت / Voice Control',
+        micStart: '🎤 تحدث الآن',
+        micStop: '🛑 إيقاف الاستماع',
+        stopped: 'متوقف',
+        listening: (lang) => 'جاري الاستماع... (' + lang + ')',
+        transcriptPlaceholder: '—',
+        browserNotSupported: 'متصفحك لا يدعم التعرف على الصوت. استخدم Google Chrome.\nYour browser does not support speech recognition. Please use Google Chrome.',
+        speechError: 'خطأ: '
+      },
+      en: {
+        pageTitle: 'Control Pad',
+        forward: 'Forward',
+        left: 'Left',
+        stop: 'Stop',
+        right: 'Right',
+        backward: 'Backward',
+        ready: 'Ready',
+        sending: 'Sending...',
+        updated: (btn, stored) => 'Table updated: ' + btn + ' -> "' + stored + '"',
+        error: 'Error: ',
+        connFail: 'Failed to connect to server',
+        voiceTitle: 'Voice Control / التحكم بالصوت',
+        micStart: '🎤 Speak Now',
+        micStop: '🛑 Stop Listening',
+        stopped: 'Stopped',
+        listening: (lang) => 'Listening... (' + lang + ')',
+        transcriptPlaceholder: '—',
+        browserNotSupported: 'Your browser does not support speech recognition. Please use Google Chrome.',
+        speechError: 'Error: '
+      }
+    };
+
+    // Tracks the current status message "kind" so it can be re-rendered
+    // correctly when the language is switched mid-state.
+    let statusState = { kind: 'ready' };
+    let voiceState = { kind: 'stopped' };
+
+    function t() {
+      return i18n[currentLang];
+    }
+
+    function renderStatus() {
+      const el = document.getElementById('status');
+      const T = t();
+      if (statusState.kind === 'ready') el.innerText = T.ready;
+      else if (statusState.kind === 'sending') el.innerText = T.sending;
+      else if (statusState.kind === 'success') el.innerText = T.updated(statusState.button, statusState.stored);
+      else if (statusState.kind === 'error') el.innerText = T.error + statusState.message;
+      else if (statusState.kind === 'connFail') el.innerText = T.connFail;
+    }
+
+    function renderVoiceStatus() {
+      const el = document.getElementById('voiceStatus');
+      const T = t();
+      if (voiceState.kind === 'stopped') el.innerText = T.stopped;
+      else if (voiceState.kind === 'listening') el.innerText = T.listening(voiceState.lang);
+      else if (voiceState.kind === 'error') el.innerText = T.speechError + voiceState.error;
+    }
+
+    function applyLanguage() {
+      const T = t();
+
+      document.getElementById('pageTitle').innerText = T.pageTitle;
+      document.getElementById('lblForward').innerText = T.forward;
+      document.getElementById('lblLeft').innerText = T.left;
+      document.getElementById('lblStop').innerText = T.stop;
+      document.getElementById('lblRight').innerText = T.right;
+      document.getElementById('lblBackward').innerText = T.backward;
+      document.getElementById('voiceTitle').innerText = T.voiceTitle;
+
+      const micBtn = document.getElementById('micBtn');
+      micBtn.innerText = listening ? T.micStop : T.micStart;
+
+      const transcriptEl = document.getElementById('transcript');
+      if (!lastTranscript) transcriptEl.innerText = T.transcriptPlaceholder;
+
+      renderStatus();
+      renderVoiceStatus();
+
+      // Page direction / lang attribute
+      document.documentElement.lang = currentLang === 'ar' ? 'ar' : 'en';
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      // Toggle button active states
+      document.getElementById('btnAr').classList.toggle('active', currentLang === 'ar');
+      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      applyLanguage();
+    }
+
+    let lastTranscript = '';
+
+    // ============================================================
+    // Shared: send a movement command (used by both buttons & voice)
+    // ============================================================
+    function sendCommand(cmd) {
+      statusState = { kind: 'sending' };
+      renderStatus();
+
+      fetch('update_command.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'command=' + encodeURIComponent(cmd)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          statusState = { kind: 'success', button: data.button, stored: data.stored_as };
+        } else {
+          statusState = { kind: 'error', message: data.message };
+        }
+        renderStatus();
+      })
+      .catch(err => {
+        statusState = { kind: 'connFail' };
+        renderStatus();
+      });
+    }
+
+    // ============================================================
+    // Voice control (Web Speech API) — bilingual, one mic button
+    // ============================================================
+    let recognition = null;
+    let listening = false;
+
+    // Bilingual keyword table: any keyword in either language
+    // maps to the same command letter the buttons already use.
+    const keywordMap = {
+      forward:  ['forward', 'go', 'ahead', 'قدام', 'امشي', 'تقدم', 'روح'],
+      backward: ['backward', 'back', 'reverse', 'خلف', 'ارجع', 'رجوع', 'ورا'],
+      left:     ['left', 'يسار', 'شمال'],
+      right:    ['right', 'يمين'],
+      stop:     ['stop', 'halt', 'قف', 'وقف', 'استوب', 'اوقف']
+    };
+
+    function matchCommand(text) {
+      const lower = text.toLowerCase();
+      for (const [command, keywords] of Object.entries(keywordMap)) {
+        for (const kw of keywords) {
+          if (lower.includes(kw.toLowerCase())) {
+            return command;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getSpeechRecognitionClass() {
+      return window.SpeechRecognition || window.webkitSpeechRecognition;
+    }
+
+    function createRecognition() {
+      const SpeechRecognitionClass = getSpeechRecognitionClass();
+      if (!SpeechRecognitionClass) {
+        alert(t().browserNotSupported);
+        return null;
+      }
+
+      const r = new SpeechRecognitionClass();
+      r.continuous = true;
+      r.interimResults = false;
+      // Only ONE language option per selection — Arabic (ar-SA) is a single
+      // entry that already generalizes across regional Arabic accents in
+      // Chrome's recognition engine; we don't expose separate dialect options.
+      r.lang = document.getElementById('langSelect').value;
+
+      r.onresult = (event) => {
+        const result = event.results[event.results.length - 1];
+        const text = result[0].transcript.trim();
+        if (text.length > 0) {
+          handleTranscript(text, r.lang);
+        }
+      };
+
+      r.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        voiceState = { kind: 'error', error: event.error };
+        renderVoiceStatus();
+      };
+
+      r.onend = () => {
+        // Chrome stops recognition after periods of silence even in
+        // continuous mode — auto-restart while the user hasn't pressed stop.
+        if (listening) {
+          recognition = createRecognition();
+          if (recognition) recognition.start();
+        }
+      };
+
+      return r;
+    }
+
+    function toggleListening() {
+      const micBtn = document.getElementById('micBtn');
+
+      if (!listening) {
+        recognition = createRecognition();
+        if (!recognition) return;
+        recognition.start();
+        listening = true;
+        micBtn.classList.add('listening');
+        micBtn.innerText = t().micStop;
+        voiceState = { kind: 'listening', lang: recognition.lang };
+        renderVoiceStatus();
+      } else {
+        listening = false;
+        if (recognition) recognition.stop();
+        micBtn.classList.remove('listening');
+        micBtn.innerText = t().micStart;
+        voiceState = { kind: 'stopped' };
+        renderVoiceStatus();
+      }
+    }
+
+    function handleTranscript(text, lang) {
+      lastTranscript = text;
+      document.getElementById('transcript').innerText = text;
+
+      const matched = matchCommand(text);
+
+      // Save every recognized phrase to the database
+      saveVoiceText(text, lang, matched);
+
+      // If a known command was recognized, drive the robot exactly the
+      // same way the buttons do (shared, already-tested code path).
+      if (matched) {
+        sendCommand(matched);
+      }
+    }
+
+    function saveVoiceText(text, lang, matchedCommand) {
+      fetch('save_voice.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'text=' + encodeURIComponent(text) +
+              '&lang=' + encodeURIComponent(lang) +
+              '&matched=' + encodeURIComponent(matchedCommand || '')
+      }).catch(err => console.error('Failed to save voice text:', err));
+    }
+
+    // If the language is changed while actively listening, restart
+    // recognition so the new language takes effect immediately.
+    document.getElementById('langSelect').addEventListener('change', () => {
+      if (listening) {
+        recognition.stop(); // onend will restart with the new lang value
+      }
+    });
+
+    // Initial render
+    applyLanguage();
+  </script>
+
+</body>
+</html>
